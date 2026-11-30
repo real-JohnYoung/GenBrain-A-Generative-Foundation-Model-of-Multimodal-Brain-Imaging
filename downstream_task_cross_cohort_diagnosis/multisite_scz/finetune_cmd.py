@@ -9,13 +9,13 @@ configs = [
     {"site": "chengdu", "epochs": 2500},
     {"site": "zhengzhou", "epochs": 2500},
     {"site": "MCIC", "epochs": 3400},
-    {"site": "ds000030", "epochs": 3400}
+    {"site": "ds000030", "epochs": 3400},
     {"site": "fBIRN", "epochs": 5000}
 ]
 
 base_script = "../finetune_multisite_scz_T1_one_site_step.py"
-label_base = "Path to /multisite_scz_one_site/labels"
-results_base = "Path to Results/multisite_scz"
+label_base = "path_to_labels"
+results_base = "results/multisite_scz"
 
 # finetuned for 10 sites
 for cfg in configs:

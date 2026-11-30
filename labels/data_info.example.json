@@ -1,0 +1,251 @@
+{
+  "Description": "Local configuration template. Supply normalization and clipping parameters for your training data or checkpoint.",
+  "Image Data": {
+    "0": {
+      "modality": "dti_FA_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "1": {
+      "modality": "dti_L1_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "2": {
+      "modality": "dti_L2_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "3": {
+      "modality": "dti_L3_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "4": {
+      "modality": "dti_MD_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "5": {
+      "modality": "dti_MO_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "6": {
+      "modality": "NODDI_ICVF_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "7": {
+      "modality": "NODDI_ISOVF_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "8": {
+      "modality": "NODDI_OD_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "9": {
+      "modality": "QSM_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "10": {
+      "modality": "SWI_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "11": {
+      "modality": "T1_brain_nonlinear_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "12": {
+      "modality": "T1_warp_Jac_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "13": {
+      "modality": "T2_FLAIR_brain_to_MNI",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "14": {
+      "modality": "T2star_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "15": {
+      "modality": "VBM_2mm",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "16": {
+      "modality": "zstat1s",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "17": {
+      "modality": "zstat2s",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "18": {
+      "modality": "zstat5s",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "19": {
+      "modality": "DU15_1",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "20": {
+      "modality": "DU15_2",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "21": {
+      "modality": "DU15_3",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "22": {
+      "modality": "DU15_4",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "23": {
+      "modality": "DU15_5",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "24": {
+      "modality": "DU15_6",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "25": {
+      "modality": "DU15_7",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "26": {
+      "modality": "DU15_8",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "27": {
+      "modality": "DU15_9",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "28": {
+      "modality": "DU15_10",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "29": {
+      "modality": "DU15_11",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "30": {
+      "modality": "DU15_12",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "31": {
+      "modality": "DU15_13",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "32": {
+      "modality": "DU15_14",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    },
+    "33": {
+      "modality": "DU15_15",
+      "mean": null,
+      "std": null,
+      "min": null,
+      "max": null
+    }
+  },
+  "Condition Data": {
+    "sex_num": 2,
+    "age_info": {
+      "mean": null,
+      "std": null
+    },
+    "modality_mum": 34
+  }
+}

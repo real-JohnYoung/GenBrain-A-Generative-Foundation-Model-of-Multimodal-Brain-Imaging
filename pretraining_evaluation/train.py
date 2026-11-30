@@ -25,6 +25,7 @@ import sys,os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from models import DiT_models
+from checkpoint_metadata import public_training_args
 from diffusion import create_diffusion
 from model_utils import UKBDataset
 
@@ -106,7 +107,7 @@ def main(args):
         checkpoint_dir = f"{experiment_dir}/checkpoints"  # Stores saved model checkpoints
         os.makedirs(checkpoint_dir, exist_ok=True)
         logger = create_logger(experiment_dir)
-        logger.info(f"Experiment directory created at {experiment_dir}")
+        logger.info(f"Experiment directory created: {os.path.basename(experiment_dir)}")
     else:
         logger = create_logger(None)
     
@@ -132,7 +133,8 @@ def main(args):
     # Setup data
     transform = True
 
-    dataset = UKBDataset(args.data_path, args.data_file,args.label_file,image_data_info,transform=transform)
+    dataset = UKBDataset(args.data_path, args.data_file,args.label_file,image_data_info,transform=transform,
+                         age_mean=condition_info['age_info']['mean'])
 
     sampler = DistributedSampler(
         dataset,
@@ -150,7 +152,7 @@ def main(args):
         pin_memory=True,
         drop_last=True
     )
-    logger.info(f"Dataset contains {len(dataset):,} images ({args.data_path})")
+    logger.info(f"Dataset contains {len(dataset):,} images")
 
     # Prepare models for training:
     update_ema(ema, model.module, decay=0)  # Ensure EMA is initialized with synced weights
@@ -208,11 +210,11 @@ def main(args):
                 "model": model.module.state_dict(),
                 "ema": ema.state_dict(),
                 "opt": opt.state_dict(),
-                "args": args
+                "args": public_training_args(args)
             }
             checkpoint_path = f"{checkpoint_dir}/{epoch+1:07d}.pt"
             torch.save(checkpoint, checkpoint_path)
-            logger.info(f"Saved checkpoint to {checkpoint_path}")
+            logger.info(f"Saved checkpoint {os.path.basename(checkpoint_path)}")
         dist.barrier()
 
     model.eval()  # important! This disables randomized embedding dropout
@@ -225,7 +227,7 @@ def main(args):
 if __name__ == "__main__":
     # Default args here will train DiT-XL/2 with the hyperparameters we used in our paper (except training iters).
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data_path", type=str, default="Path_to_UKB_Multimodal_Brain_Image_Dataset")
+    parser.add_argument("--data_path", type=str, default="path_to_multimodal_images")
     parser.add_argument("--data_file", type=str, default="../labels/train_data.csv")
     parser.add_argument("--data_info", type=str,default="../labels/data_info.json")
     parser.add_argument("--label_file", type=str, default="../labels/train_data_label.csv")

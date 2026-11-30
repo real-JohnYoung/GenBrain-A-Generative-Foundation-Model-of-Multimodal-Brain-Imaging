@@ -1,7 +1,15 @@
-A demo for image enhancement is provided. 
-Additional demos for other downstream tasks can be run using the provided source code. 
-If you require other checkpoints, they can be downloaded from Google Drive or obtained by contacting me.
+Run these commands from the demo directory.
 
-step 1: Download finetuned model weight and stored in ckpt directory. 
-step 2: Enter Demo directory and run inference. "python inference.py". Note: corrupted images are registered in MNI152 stdspace, and brain voxels are extracted according to template' nonzero indices.
-step 3: Visualize.ipynb can be used for visualization.
+1. Generate the two synthetic inputs:
+   python make_demo_inputs.py
+
+2. Obtain the image enhancement checkpoint and its matching normalization
+   configuration from the corresponding author. Place the files at
+   ckpt/image_quality_enhancement_step_0050000.pt and ../labels/data_info.json,
+   or pass their local paths using --ckpt and --data_info.
+
+3. Run the model:
+   python inference.py
+
+4. Run visualize.ipynb after inference to view the inputs and predictions.
+   The notebook writes NIfTI files to visualize/.

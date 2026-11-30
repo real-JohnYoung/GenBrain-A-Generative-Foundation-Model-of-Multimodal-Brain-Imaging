@@ -59,7 +59,7 @@ def main(args):
             ],
         )
         logger = logging.getLogger(__name__)
-        logger.info("Experiment: %s", exp_dir)
+        logger.info("Experiment: %s", os.path.basename(exp_dir))
     else:
         logger = logging.getLogger(__name__)
         logger.addHandler(logging.NullHandler())
@@ -129,9 +129,10 @@ def main(args):
                     "model": model.module.state_dict(),
                     "opt_G": optimizer_G.state_dict(),
                     "opt_D": optimizer_D.state_dict(),
-                    "args": vars(args)
+                    "args": {key: value for key, value in vars(args).items()
+                             if isinstance(value, (int, float, bool))}
                 }, save_path)
-                logger.info(f"Saved checkpoint to {save_path}")
+                logger.info(f"Saved checkpoint {os.path.basename(save_path)}")
         dist.barrier()
 
     if is_main_process():
@@ -140,8 +141,8 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data_path", type=str, default='/corrupt_more_3d_dataset/clean')
-    parser.add_argument("--cor_data_path", type=str, default='/corrupt_more_3d_dataset/corrupt')
+    parser.add_argument("--data_path", type=str, default='./corrupt_more_3d_dataset/clean')
+    parser.add_argument("--cor_data_path", type=str, default='./corrupt_more_3d_dataset/corrupt')
     parser.add_argument("--data_file", type=str, default='../labels/image_quality_enhancement_training_data_2000.csv')
     parser.add_argument("--data_info", type=str, default='../labels/data_info.json')
     parser.add_argument("--results_dir", type=str, default="Save_path/pix2pix_model")

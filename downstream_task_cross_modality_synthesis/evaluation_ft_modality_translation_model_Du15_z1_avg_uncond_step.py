@@ -249,7 +249,7 @@ def save_batch_data(eid_batch,modality_batch, data, save_dir, image_data_info, s
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=str, choices=list(DiT_models.keys()), default="DiT-UKB-L/256")
-    parser.add_argument("--data_path", type=str) # ukb_multimodal brain imaging
+    parser.add_argument("--data_path", type=str)
     parser.add_argument("--cfg-scale", type=float, default=1.2)
     parser.add_argument("--num-sampling-steps", type=int, default=50)
     parser.add_argument("--seed", type=int, default=0)

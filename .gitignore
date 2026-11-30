@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local data, normalization settings and model outputs
+/private_data/
+process_log/
+*.log
+data_info.json
+*.pt
+*.pth
+*.ckpt
+/demo/demo_dataset/
+/demo/synthetic_inputs/
+/demo/results/
+/demo/visualize/

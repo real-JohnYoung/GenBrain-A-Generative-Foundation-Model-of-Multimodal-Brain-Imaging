@@ -6,9 +6,9 @@ from model import Pix2PixModel
 from collections import OrderedDict
 from tqdm import tqdm
 
-ckpt_path = '/pix2pix_model/exp_001/checkpoints/ckpt_0050000.pt'
-save_dir = '/pix2pix_model/ukb_results_001'
-cor_data_path = '/corrupt_more_3d_dataset/corrupt'
+ckpt_path = 'path_to_checkpoint.pt'
+save_dir = './results'
+cor_data_path = './corrupt_more_3d_dataset/corrupt'
 data_file_path = '../labels/image_quality_enhancement_testing_data.csv'
 
 mni_96 = np.load('../mni_96.npy')

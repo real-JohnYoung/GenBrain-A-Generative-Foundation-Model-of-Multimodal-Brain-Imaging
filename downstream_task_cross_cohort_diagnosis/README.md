@@ -1,6 +1,6 @@
-# Cross-site Diagnosis
+# Cross-cohort Diagnosis
 
-Instruction for fine-tuning GenBrain for cross-site diagnosis.
+Instruction for fine-tuning GenBrain for cross-cohort diagnosis.
 
 ## Data Preparation
 
@@ -30,6 +30,6 @@ python evaluation_ft_multisite_scz_T1_step_avg.py
 
 **Step 4: Diagnosis**
 
-Use WMH-SynthSeg to extract regional brain volumetric features from both synthetic and real images. Mix synthetic and real features at varying ratios to train a LightGBM classifier for cross-site diagnosis.
+Use WMH-SynthSeg to extract regional brain volumetric features from both synthetic and real images. Mix synthetic and real features at varying ratios to train a LightGBM classifier for cross-cohort diagnosis.
 
-Taking SCZ as an example, the cross-site diagnosis code is provided in [`downstream_task_cross_site_diagnosis/multisite_scz/`](multisite_scz/).
+Taking SCZ as an example, the cross-cohort diagnosis code is provided in [`downstream_task_cross_cohort_diagnosis/multisite_scz/`](multisite_scz/).

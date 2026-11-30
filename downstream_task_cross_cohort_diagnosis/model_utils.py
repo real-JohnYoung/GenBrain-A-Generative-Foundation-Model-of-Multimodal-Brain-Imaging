@@ -33,7 +33,7 @@ class PatchEmbed_1d(nn.Module):
 
 
 class UKBDataset(Dataset):
-    def __init__(self, data_path, data_file, label_file, image_data_info,transform=None):
+    def __init__(self, data_path, data_file, label_file, image_data_info,transform=None, age_mean=None):
         """
         Initializes the dataset with paths to label CSV file and data directory.
 
@@ -53,7 +53,12 @@ class UKBDataset(Dataset):
         
         # Convert labels to integer type
         self.label_file['31-0.0'] = self.label_file['31-0.0'].fillna(2)
-        self.label_file['21003-2.0'] = self.label_file['21003-2.0'].fillna(64.275)
+        ages = self.label_file['21003-2.0']
+        if age_mean is None:
+            age_mean = ages.mean()
+        if ages.isna().any() and pd.isna(age_mean):
+            raise ValueError("Missing ages require a training-set age mean.")
+        self.label_file['21003-2.0'] = ages.fillna(age_mean)
 
         self.label_file['31-0.0'] = self.label_file['31-0.0'].astype(int)
         self.label_file['21003-2.0'] = self.label_file['21003-2.0'].astype(float)

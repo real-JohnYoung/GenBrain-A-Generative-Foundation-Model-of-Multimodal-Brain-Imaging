@@ -52,7 +52,7 @@ for percent in percent_list:
 
 
 df_all = pd.DataFrame(all_results)
-summary_csv_path = os.path.join(result_dir, f"all_cross_site_results_with_{metric}_selection.csv")
+summary_csv_path = os.path.join(result_dir, f"all_cross_cohort_results_with_{metric}_selection.csv")
 df_all.to_csv(summary_csv_path, index=False)
 print(f"Results saved in: {summary_csv_path}")
 
@@ -72,12 +72,12 @@ annot_matrix = annotations.pivot(index="train_site", columns="test_site", values
 
 plt.figure(figsize=(10, 8))
 sns.heatmap(pivot_data, annot=annot_matrix, fmt="", cmap="viridis", vmin=0.5, vmax=1, cbar_kws={"label": test_metric})
-plt.title(f"Cross-site {test_metric} Heatmap\n(selected by best {metric})")
-plt.xlabel("Test Site")
-plt.ylabel("Train Site")
+plt.title(f"Cross-cohort {test_metric} Heatmap\n(selected by best {metric})")
+plt.xlabel("Test Cohort")
+plt.ylabel("Train Cohort")
 plt.tight_layout()
 
-heatmap_path = os.path.join(result_dir, f"best_cross_site_heatmap_by_{metric}.png")
+heatmap_path = os.path.join(result_dir, f"best_cross_cohort_heatmap_by_{metric}.png")
 plt.savefig(heatmap_path)
 plt.close()
 print(f"Heat map saved in {heatmap_path}")

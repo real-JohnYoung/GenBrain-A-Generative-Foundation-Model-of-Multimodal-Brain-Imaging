@@ -275,7 +275,7 @@ def save_batch_data(eid_batch,modality_batch, data, save_dir, image_data_info, s
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", type=str, choices=list(DiT_models.keys()), default="DiT-UKB-L/256")
-    parser.add_argument("--cor_data_path", type=str, default="./demo_dataset")
+    parser.add_argument("--cor_data_path", type=str, default="./synthetic_inputs")
     parser.add_argument("--cfg-scale", type=float, default=1.2)
     parser.add_argument("--num-sampling-steps", type=int, default=50)
     parser.add_argument("--seed", type=int, default=0)
@@ -283,7 +283,7 @@ if __name__ == "__main__":
     parser.add_argument("--ckpt", type=str, default="./ckpt/image_quality_enhancement_step_0050000.pt")# 
     parser.add_argument("--ckpt_step", type=int, default=50000)
     parser.add_argument("--save_dir", type=str, default="./results")
-    parser.add_argument("--data_info", type=str, default="./labels/data_info.json")
+    parser.add_argument("--data_info", type=str, default="../labels/data_info.json")
     parser.add_argument("--sample_file", type=str, default="./labels/demo_dataset.csv")
     parser.add_argument("--batch_size", type=int, default=1, help="Number of samples per batch")
     parser.add_argument("--modality_num", type=int, default=34, help="Number of modalities per sample")

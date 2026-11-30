@@ -23,7 +23,7 @@ relative_modaloties =  ['SWI_2mm','T1_brain_nonlinear_2mm','T2_FLAIR_brain_to_MN
 
 
 save_dir = "xxx/pretrain_bwas_analysis/hold_out_1500_pattern"
-data_dir = "Path_to_UKB_Multimodal_Brain_Image_Dataset"
+data_dir = "path_to_multimodal_images"
 hold_out_df = pd.read_csv("xxx/test_data_label.csv") # hold out 1500 subjects
 hold_out_age_labels = hold_out_df['21003-2.0'].values
 hold_out_sex_labels = hold_out_df['31-0.0'].values

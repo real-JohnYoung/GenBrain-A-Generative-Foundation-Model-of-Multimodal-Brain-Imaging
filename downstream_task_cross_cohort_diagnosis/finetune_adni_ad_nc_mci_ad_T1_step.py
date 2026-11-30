@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader
 from torch.utils.data.distributed import DistributedSampler
 from collections import OrderedDict
 from copy import deepcopy
+from glob import glob
 from time import time
 import argparse
 import logging
@@ -17,8 +18,9 @@ import json
 from models import DiT_models,LabelEmbedder
 import sys,os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from checkpoint_metadata import public_training_args
 from diffusion import create_diffusion
-from model_utils import UKBDataset_abide_autism_tian_subcortex_finetune_separately
+from model_utils import adni_ad_finetune_T1
 
 #################################################################################
 #                             Training Helper Functions                         #
@@ -67,6 +69,7 @@ def create_logger(logging_dir):
         logger = logging.getLogger(__name__)
         logger.addHandler(logging.NullHandler())
     return logger
+
 
 
 #################################################################################
@@ -143,48 +146,6 @@ class DiT_UKB_finetune(nn.Module):
         return torch.cat([eps, rest], dim=1)
 
 
-class ExtendedLabelEmbedder(LabelEmbedder):
-
-    def __init__(
-        self,
-        old_embedder: LabelEmbedder,
-        n_new_modalities: int,
-        init_std: float = 0.02
-    ):
-        self.original_cfg_id = old_embedder.num_classes
-
-        super().__init__(
-            num_classes=old_embedder.num_classes + n_new_modalities,
-            hidden_size=old_embedder.embedding_table.embedding_dim,
-            dropout_prob=old_embedder.dropout_prob
-        )
-
-        with torch.no_grad():
-            old_w = old_embedder.embedding_table.weight
-            new_w = self.embedding_table.weight
-            new_w[: old_w.size(0)] = old_w
-            start = old_w.size(0)
-            end   = start + n_new_modalities
-            nn.init.normal_(new_w[start:end],mean=0.0,std=init_std)
-
-    def token_drop(self, labels, force_drop_ids=None):
-        
-        if force_drop_ids is None:
-            drop_mask = torch.rand(labels.shape[0], device=labels.device) < self.dropout_prob
-        else:
-            drop_mask = force_drop_ids == 1
-
-        # labels[drop_mask] = original cfg id
-        return torch.where(drop_mask, self.original_cfg_id, labels)
-
-    def forward(self, labels, train, force_drop_ids=None):
-        use_dropout = self.dropout_prob > 0
-        if (train and use_dropout) or (force_drop_ids is not None):
-            labels = self.token_drop(labels, force_drop_ids)
-        embeddings = self.embedding_table(labels)
-        return embeddings
-
-
 #################################################################################
 #                                  Training Loop                                #
 #################################################################################
@@ -208,12 +169,13 @@ def main(args):
     # Setup an experiment folder:
     if rank == 0:
         os.makedirs(args.results_dir, exist_ok=True)  # Make results folder (holds all experiment subfolders)
+        experiment_index = len(glob(f"{args.results_dir}/*"))
         model_string_name = args.model.replace("/", "-")  # e.g., DiT-XL/2 --> DiT-XL-2 (for naming folders)
-        experiment_dir = f"{args.results_dir}/{args.site_name}_sub_cortex_{args.subcortex_id}-{model_string_name}-finetune_mode-{args.finetune_mode}"  # Create an experiment folder
+        experiment_dir = f"{args.results_dir}/{experiment_index:03d}-{model_string_name}-finetune_mode-{args.finetune_mode}"  # Create an experiment folder
         checkpoint_dir = f"{experiment_dir}/checkpoints"  # Stores saved model checkpoints
         os.makedirs(checkpoint_dir, exist_ok=True)
         logger = create_logger(experiment_dir)
-        logger.info(f"Experiment directory created at {experiment_dir}")
+        logger.info(f"Experiment directory created: {os.path.basename(experiment_dir)}")
     else:
         logger = create_logger(None)
 
@@ -229,9 +191,10 @@ def main(args):
         if os.path.exists(checkpoint_path):
             checkpoint = torch.load(checkpoint_path, map_location=lambda storage, loc: storage)
             dit_model.load_state_dict(checkpoint['model'])
-            logger.info(f"Finetune model from checkpoint {checkpoint_path} (epoch {args.ckpt_epoch})")
+            logger.info(f"Finetune model from checkpoint at epoch {args.ckpt_epoch}")
         else:
-            logger.warning(f"Checkpoint {checkpoint_path} not found. Starting from scratch.")
+            logger.warning(f"Checkpoint for epoch {args.ckpt_epoch} not found. Starting from scratch.")
+            
             
     disease_num = args.disease_num
     finetune_mode = args.finetune_mode
@@ -247,24 +210,21 @@ def main(args):
     else:
         logger.warning("No EMA weights found in checkpoint.")
 
-    print("Extend to new modalities...")
-    model.dit_model.y3_embedder = ExtendedLabelEmbedder(model.dit_model.y3_embedder,n_new_modalities=1)            # tian subcortex : 35. add separately
-    ema.dit_model.y3_embedder = ExtendedLabelEmbedder(ema.dit_model.y3_embedder,n_new_modalities=1).to(device)     # tian subcortex : 35  add separately
-
-
     model = DDP(model.to(device), device_ids=[rank])
     diffusion = create_diffusion(timestep_respacing="")
     
+
     logger.info(f"Finetune DiT Parameters: {sum(p.numel() for p in model.parameters()):,}")
 
     opt = torch.optim.AdamW(filter(lambda p: p.requires_grad, model.parameters()), lr=1e-4, weight_decay=0)
+
     # Setup data (same as before):
     transform = True
-    dataset = UKBDataset_abide_autism_tian_subcortex_finetune_separately(args.data_path, args.data_label_file, image_data_info,subcortex_id=args.subcortex_id, transform=transform)
+    dataset = adni_ad_finetune_T1(args.data_path, args.data_label_file, image_data_info, transform=transform)
     
     sampler = DistributedSampler(dataset, num_replicas=dist.get_world_size(), rank=rank, shuffle=True, seed=args.global_seed)
     loader = DataLoader(dataset, batch_size=int(args.global_batch_size // dist.get_world_size()), shuffle=False, sampler=sampler, num_workers=args.num_workers, pin_memory=True, drop_last=True)
-    logger.info(f"Dataset contains {len(dataset):,} images ({args.data_path})")
+    logger.info(f"Dataset contains {len(dataset):,} images")
 
     # Prepare models for training:
     model.train()
@@ -281,6 +241,7 @@ def main(args):
         sampler.set_epoch(epoch)
         logger.info(f"Beginning epoch {epoch+1}...")
         for data in loader:
+
             x = data['image'].to(device)
             y1 = data['age'].to(device)
             y2 = data['sex'].to(device)
@@ -316,17 +277,17 @@ def main(args):
                 start_time = time()
 
             # Save DiT checkpoint:
-            if rank == 0 and ((train_steps+1)%2000==0):
+            if rank == 0 and ((train_steps+1)%1000==0):
                 checkpoint = {
                     "model": model.module.state_dict(),
                     "ema": ema.state_dict(),
                     "opt": opt.state_dict(),
-                    "args": args
+                    "args": public_training_args(args)
                 }
                 checkpoint_path = f"{checkpoint_dir}/step_{train_steps+1:07d}.pt"
                 torch.save(checkpoint, checkpoint_path)
-                logger.info(f"Saved checkpoint to {checkpoint_path}")
-            dist.barrier()
+                logger.info(f"Saved checkpoint {os.path.basename(checkpoint_path)}")
+        dist.barrier()
 
     model.eval()  # important! This disables randomized embedding dropout
     # do any sampling/FID calculation/etc. with ema (or model) in eval mode ...
@@ -338,18 +299,17 @@ def main(args):
 if __name__ == "__main__":
     # Default args here will train DiT-XL/2 with the hyperparameters we used in our paper (except training iters).
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data_path", type=str, default=None)# other_site_data
-    parser.add_argument("--data_label_file", type=str, default=None)
+    parser.add_argument("--data_path", type=str, default=None)# DNI_T1/raw_1d
+    parser.add_argument("--data_label_file", type=str, default=None)# adni_train_data.csv
     parser.add_argument("--data_info", type=str, default=None)
-    parser.add_argument("--epochs", type=int, default=2000)
+    parser.add_argument("--epochs", type=int, default=420)
     parser.add_argument("--results_dir", type=str, default=None)
-    parser.add_argument("--site_name", type=str, default='NYU')
-    parser.add_argument("--subcortex_id", type=int, default=1)
     parser.add_argument("--model", type=str, choices=list(DiT_models.keys()), default="DiT-UKB-L/256")
     parser.add_argument("--global-batch-size", type=int, default=32)  # 512
     parser.add_argument("--global-seed", type=int, default=0)
-    parser.add_argument("--num-workers", type=int, default=16)
+    parser.add_argument("--num-workers", type=int, default=8)
     parser.add_argument("--log-every", type=int, default=10)
+    parser.add_argument("--ckpt-every", type=int, default=40_000)
     
     # Arguments for finetune
     parser.add_argument("--ckpt_epoch", type=int, default=200, help="Epoch number to checkpoint")
@@ -357,10 +317,10 @@ if __name__ == "__main__":
     parser.add_argument("--experiment_index", type=int, default=0, help="Experiment index ")
     parser.add_argument("--finetune_mode", type=str, choices=['full','part','new_module'],default='full')
     parser.add_argument("--finetune_block", type=list, default=[20,21,22,23])
-    parser.add_argument("--disease_num", type=int, default=2) # NC Autism
+    parser.add_argument("--disease_num", type=int, default=3) # NC MCI AD
 
     args = parser.parse_args()
     main(args)
 
 
-# torchrun --nnodes=1 --nproc_per_node=1 finetune_abide_autism_one_site_tian_subcortex_step_separate.py
+# torchrun --nnodes=1 --nproc_per_node=1  finetune_adni_ad_nc_mci_ad_T1_step.py

@@ -45,7 +45,6 @@ class UKBDataset_modality_translation_T1_T2_finetune_uncon(Dataset):
         
         # Convert labels to integer type
         self.label_file['31-0.0'] = self.label_file['31-0.0'].fillna(2)
-        self.label_file['21003-2.0'] = self.label_file['21003-2.0'].fillna(64.275)
 
         self.label_file['31-0.0'] = self.label_file['31-0.0'].astype(int)
         self.label_file['21003-2.0'] = self.label_file['21003-2.0'].astype(float)
@@ -106,7 +105,6 @@ class UKBDataset_modality_translation_T2_T1_finetune_uncon(Dataset):
         
         # Convert labels to integer type
         self.label_file['31-0.0'] = self.label_file['31-0.0'].fillna(2)
-        self.label_file['21003-2.0'] = self.label_file['21003-2.0'].fillna(64.275)
 
         self.label_file['31-0.0'] = self.label_file['31-0.0'].astype(int)
         self.label_file['21003-2.0'] = self.label_file['21003-2.0'].astype(float)

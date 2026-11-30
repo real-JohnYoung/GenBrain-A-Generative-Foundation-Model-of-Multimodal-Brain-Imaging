@@ -10,10 +10,10 @@ from noise_simulation import add_gaussian_noise_more, add_rician_noise_more
 
 # create corrupt MRI image 
 sub_file_path = '../image_quality_enhancement/image_quality_enhancement_training_data_2000.csv'
-data_root_1 = 'UKB_FILE_for_T1w'        # nii.gz file
-data_root_2 = 'UKB_FILE_for_FLAIR'      # 1d file
-save_root = '/corrupted_data_for_3d'    # 3d
-save_1d_root = '/corrupted_data_for_1d' # 1d
+data_root_1 = 'path_to_t1_images'        # nii.gz file
+data_root_2 = 'path_to_flair_images'      # 1d file
+save_root = './corrupted_data_for_3d'    # 3d
+save_1d_root = './corrupted_data_for_1d' # 1d
 atlas_path = '../MNI152_T1_2mm_brain.nii.gz'
 log_file = './process_log/testing_log_file.txt'
 logging.basicConfig(filename=log_file, level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
@@ -61,7 +61,7 @@ for i in tqdm(range(data_num)):
     if rician_noise_level > 0:
         image_data = add_rician_noise_more(image_data, rician_noise_level)
 
-    log_text = f'sub {eid} {modality_name} motion artifact num_movements: {num_movements}, gaussian noise level: {gaussian_noise_level}, rician noise level: {rician_noise_level}.'
+    log_text = f'Row {i} {modality_name} motion artifact num_movements: {num_movements}, gaussian noise level: {gaussian_noise_level}, rician noise level: {rician_noise_level}.'
 
     corrupt_image = nib.Nifti1Image(image_data, atlas.affine)
 

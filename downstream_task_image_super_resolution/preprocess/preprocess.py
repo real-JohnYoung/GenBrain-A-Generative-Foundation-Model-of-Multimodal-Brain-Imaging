@@ -6,7 +6,7 @@ import numpy as np
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import pandas as pd
 
-root_dir = 'Path_to/ukb_multimodal'
+root_dir = 'path_to_multimodal_images'
 data_file_path = "T1_image_super_resolution_test_data.csv"
 save_dir = 'processed_1mm_1d'
 

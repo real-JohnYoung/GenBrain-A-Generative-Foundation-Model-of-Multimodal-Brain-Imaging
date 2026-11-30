@@ -17,6 +17,7 @@ import os
 import json
 
 from models import DiT_models
+from checkpoint_metadata import public_training_args
 from diffusion import create_diffusion
 from model_utils import UKBDataset_modality_translation_DU15_zstat_finetune_uncon,PatchEmbed_1d
 
@@ -171,7 +172,7 @@ def main(args):
         checkpoint_dir = f"{experiment_dir}/checkpoints"  # Stores saved model checkpoints
         os.makedirs(checkpoint_dir, exist_ok=True)
         logger = create_logger(experiment_dir)
-        logger.info(f"Experiment directory created at {experiment_dir}")
+        logger.info(f"Experiment directory created: {os.path.basename(experiment_dir)}")
     else:
         logger = create_logger(None)
 
@@ -187,9 +188,9 @@ def main(args):
         if os.path.exists(checkpoint_path):
             checkpoint = torch.load(checkpoint_path, map_location=lambda storage, loc: storage)
             dit_model.load_state_dict(checkpoint['model'])
-            logger.info(f"Finetune model from checkpoint {checkpoint_path} (epoch {args.ckpt_epoch})")
+            logger.info(f"Finetune model from checkpoint at epoch {args.ckpt_epoch}")
         else:
-            logger.warning(f"Checkpoint {checkpoint_path} not found. Starting from scratch.")
+            logger.warning(f"Checkpoint for epoch {args.ckpt_epoch} not found. Starting from scratch.")
             
     finetune_mode = args.finetune_mode
     finetune_block = args.finetune_block
@@ -222,7 +223,7 @@ def main(args):
     
     sampler = DistributedSampler(dataset, num_replicas=dist.get_world_size(), rank=rank, shuffle=True, seed=args.global_seed)
     loader = DataLoader(dataset, batch_size=int(args.global_batch_size // dist.get_world_size()), shuffle=False, sampler=sampler, num_workers=args.num_workers, pin_memory=True, drop_last=True)
-    logger.info(f"Dataset contains {len(dataset):,} images ({args.data_path})")
+    logger.info(f"Dataset contains {len(dataset):,} images")
 
     # Prepare models for training:
     model.train()
@@ -279,11 +280,11 @@ def main(args):
                     "model": model.module.state_dict(),
                     "ema": ema.state_dict(),
                     "opt": opt.state_dict(),
-                    "args": args
+                    "args": public_training_args(args)
                 }
                 checkpoint_path = f"{checkpoint_dir}/step_{train_steps+1:07d}.pt"
                 torch.save(checkpoint, checkpoint_path)
-                logger.info(f"Saved checkpoint to {checkpoint_path}")
+                logger.info(f"Saved checkpoint {os.path.basename(checkpoint_path)}")
         dist.barrier()
 
     model.eval()  # important! This disables randomized embedding dropout

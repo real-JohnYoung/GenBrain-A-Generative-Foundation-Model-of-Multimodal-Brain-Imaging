@@ -19,8 +19,9 @@ import json
 from models import DiT_models,LabelEmbedder
 import sys,os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from checkpoint_metadata import public_training_args
 from diffusion import create_diffusion
-from model_utils import UKBDataset_multisite_scz_vbm_finetune
+from model_utils import liuyuan_ad_finetune_T1
 
 #################################################################################
 #                             Training Helper Functions                         #
@@ -175,7 +176,7 @@ def main(args):
         checkpoint_dir = f"{experiment_dir}/checkpoints"  # Stores saved model checkpoints
         os.makedirs(checkpoint_dir, exist_ok=True)
         logger = create_logger(experiment_dir)
-        logger.info(f"Experiment directory created at {experiment_dir}")
+        logger.info(f"Experiment directory created: {os.path.basename(experiment_dir)}")
     else:
         logger = create_logger(None)
 
@@ -191,9 +192,9 @@ def main(args):
         if os.path.exists(checkpoint_path):
             checkpoint = torch.load(checkpoint_path, map_location=lambda storage, loc: storage)
             dit_model.load_state_dict(checkpoint['model'])
-            logger.info(f"Finetune model from checkpoint {checkpoint_path} (epoch {args.ckpt_epoch})")
+            logger.info(f"Finetune model from checkpoint at epoch {args.ckpt_epoch}")
         else:
-            logger.warning(f"Checkpoint {checkpoint_path} not found. Starting from scratch.")
+            logger.warning(f"Checkpoint for epoch {args.ckpt_epoch} not found. Starting from scratch.")
             
             
     disease_num = args.disease_num
@@ -213,16 +214,18 @@ def main(args):
     model = DDP(model.to(device), device_ids=[rank])
     diffusion = create_diffusion(timestep_respacing="")
     
+
     logger.info(f"Finetune DiT Parameters: {sum(p.numel() for p in model.parameters()):,}")
 
     opt = torch.optim.AdamW(filter(lambda p: p.requires_grad, model.parameters()), lr=1e-4, weight_decay=0)
+
     # Setup data (same as before):
     transform = True
-    dataset = UKBDataset_multisite_scz_vbm_finetune(args.data_path, args.data_label_file, image_data_info, transform=transform)
+    dataset = liuyuan_ad_finetune_T1(args.data_path, args.data_label_file, image_data_info, transform=transform)
     
     sampler = DistributedSampler(dataset, num_replicas=dist.get_world_size(), rank=rank, shuffle=True, seed=args.global_seed)
     loader = DataLoader(dataset, batch_size=int(args.global_batch_size // dist.get_world_size()), shuffle=False, sampler=sampler, num_workers=args.num_workers, pin_memory=True, drop_last=True)
-    logger.info(f"Dataset contains {len(dataset):,} images ({args.data_path})")
+    logger.info(f"Dataset contains {len(dataset):,} images")
 
     # Prepare models for training:
     model.train()
@@ -239,6 +242,7 @@ def main(args):
         sampler.set_epoch(epoch)
         logger.info(f"Beginning epoch {epoch+1}...")
         for data in loader:
+
             x = data['image'].to(device)
             y1 = data['age'].to(device)
             y2 = data['sex'].to(device)
@@ -274,17 +278,17 @@ def main(args):
                 start_time = time()
 
             # Save DiT checkpoint:
-            if rank == 0 and ((train_steps+1)%2000==0):
+            if rank == 0 and ((train_steps+1)%1000==0):
                 checkpoint = {
                     "model": model.module.state_dict(),
                     "ema": ema.state_dict(),
                     "opt": opt.state_dict(),
-                    "args": args
+                    "args": public_training_args(args)
                 }
                 checkpoint_path = f"{checkpoint_dir}/step_{train_steps+1:07d}.pt"
                 torch.save(checkpoint, checkpoint_path)
-                logger.info(f"Saved checkpoint to {checkpoint_path}")
-            dist.barrier()
+                logger.info(f"Saved checkpoint {os.path.basename(checkpoint_path)}")
+        dist.barrier()
 
     model.eval()  # important! This disables randomized embedding dropout
     # do any sampling/FID calculation/etc. with ema (or model) in eval mode ...
@@ -296,16 +300,17 @@ def main(args):
 if __name__ == "__main__":
     # Default args here will train DiT-XL/2 with the hyperparameters we used in our paper (except training iters).
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data_path", type=str, default=None) #processed_data
-    parser.add_argument("--data_label_file", type=str, default=None)# COBRE_one_site_all_data.csv
+    parser.add_argument("--data_path", type=str, default=None)# zic : liuyuan_AD/process_data"
+    parser.add_argument("--data_label_file", type=str, default=None)# labels/T1_train_data.csv
     parser.add_argument("--data_info", type=str, default=None)# data_info.json
-    parser.add_argument("--epochs", type=int, default=4000)
-    parser.add_argument("--results_dir", type=str, default=None)# e.g. one_site_finetune_COBRE
+    parser.add_argument("--epochs", type=int, default=1000)
+    parser.add_argument("--results_dir", type=str, default=None)# finetune_liuyuan_ad_nc_ad_T1
     parser.add_argument("--model", type=str, choices=list(DiT_models.keys()), default="DiT-UKB-L/256")
     parser.add_argument("--global-batch-size", type=int, default=32)  # 512
     parser.add_argument("--global-seed", type=int, default=0)
     parser.add_argument("--num-workers", type=int, default=8)
     parser.add_argument("--log-every", type=int, default=10)
+    parser.add_argument("--ckpt-every", type=int, default=40_000)
     
     # Arguments for finetune
     parser.add_argument("--ckpt_epoch", type=int, default=200, help="Epoch number to checkpoint")
@@ -313,10 +318,10 @@ if __name__ == "__main__":
     parser.add_argument("--experiment_index", type=int, default=0, help="Experiment index ")
     parser.add_argument("--finetune_mode", type=str, choices=['full','part','new_module'],default='full')
     parser.add_argument("--finetune_block", type=list, default=[20,21,22,23])
-    parser.add_argument("--disease_num", type=int, default=2) # NC SCZ
+    parser.add_argument("--disease_num", type=int, default=3) # NC MCI AD
 
     args = parser.parse_args()
     main(args)
 
 
-# torchrun --nnodes=1 --nproc_per_node=1 finetune_multisite_scz_one_site_vbm_step.py
+# torchrun --nnodes=1 --nproc_per_node=1  finetune_liuyuan_ad_nc_mci_ad_T1_step.py
