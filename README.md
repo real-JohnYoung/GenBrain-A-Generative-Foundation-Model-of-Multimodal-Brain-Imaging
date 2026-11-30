@@ -27,7 +27,7 @@ This repository provides the core implementation of GenBrain for research and de
 
 - **OS:** Ubuntu 22.04.5 LTS (kernel 3.10.0-1160)
 - **Python:** 3.10.12
-- **Libraries:** PyTorch 2.4.1+cu118, nibabel 5.3.2 — full details in `requirements.txt`
+- **Core libraries:** Versions for training and inference are listed in [requirements.txt](requirements.txt).
 - **GPU:** NVIDIA A100-SXM, 80 GB memory
 
 ---
@@ -35,15 +35,25 @@ This repository provides the core implementation of GenBrain for research and de
 ## Installation Guide
 
 ```bash
-# Create conda environment if needed
-conda create -n myenv python=3.10.12
-conda activate myenv
+conda create -n genbrain python=3.10.12
+conda activate genbrain
 
-# Install packages from requirements.txt
-pip install -r requirements.txt
+# Linux with CUDA 11.8, as used for training
+python -m pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu118
+python -m pip install -r requirements.txt
 ```
 
-- Install time on a "normal" desktop computer takes about 10–20 minutes.
+For other platforms, use the matching [PyTorch 2.4.1 wheels](https://pytorch.org/get-started/previous-versions/#v241) in the first pip command.
+
+Install additional packages only for the steps you plan to run.
+
+| Step | Command |
+| --- | --- |
+| Simulate motion artifacts during image enhancement preprocessing | `python -m pip install scipy==1.14.1` |
+| Run the cross-cohort LightGBM classifiers | `python -m pip install lightgbm==4.6.0 scikit-learn==1.5.2 matplotlib==3.9.2` |
+| Plot the cross-cohort summary heatmap | `python -m pip install seaborn==0.13.2 matplotlib==3.9.2` |
+| View demo images in `demo/visualize.ipynb` using a Jupyter environment | `python -m pip install nilearn==0.11.1 matplotlib==3.9.2` |
+
 - A Docker image enabling direct execution of the code will be made available shortly.
 
 ---
