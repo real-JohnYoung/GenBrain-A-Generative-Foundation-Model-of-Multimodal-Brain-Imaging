@@ -1,0 +1,29 @@
+{
+  "title": "GenBrain: A Generative Foundation Model of Multimodal Brain Imaging",
+  "upload_type": "software",
+  "description": "Code for GenBrain, a generative foundation model for multimodal brain imaging. GenBrain is pre-trained on a large-scale multimodal neuroimaging dataset (brain_dataset) and evaluated on 6 datasets spanning 60 independent sites. The repository includes pretraining, evaluation and downstream task code for image enhancement, cross-modality synthesis, cross-cohort diagnosis, clinical application and image super-resolution.",
+  "creators": [
+    {"name": "Yang, Chang"},
+    {"name": "Feng, Jianfeng"},
+    {"name": "Beckmann, Christian F."},
+    {"name": "Smith, Stephen M."},
+    {"name": "Gong, Weikang"}
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "brain imaging",
+    "MRI",
+    "generative model",
+    "foundation model",
+    "diffusion model"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.64898/2025.12.19.25342614",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

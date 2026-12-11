@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated manuscript."
+title: "GenBrain: A Generative Foundation Model of Multimodal Brain Imaging"
+type: software
+license: MIT
+doi: "10.5281/zenodo.24916965"
+repository-code: "https://github.com/real-JohnYoung/GenBrain-A-Generative-Foundation-Model-of-Multimodal-Brain-Imaging"
+authors:
+  - family-names: Yang
+    given-names: Chang
+  - family-names: Feng
+    given-names: Jianfeng
+  - family-names: Beckmann
+    given-names: Christian F.
+  - family-names: Smith
+    given-names: Stephen M.
+  - family-names: Gong
+    given-names: Weikang
+preferred-citation:
+  type: article
+  title: "GenBrain: A Generative Foundation Model of Multimodal Brain Imaging"
+  journal: medRxiv
+  year: 2025
+  doi: "10.64898/2025.12.19.25342614"
+  authors:
+    - family-names: Yang
+      given-names: Chang
+    - family-names: Feng
+      given-names: Jianfeng
+    - family-names: Beckmann
+      given-names: Christian F.
+    - family-names: Smith
+      given-names: Stephen M.
+    - family-names: Gong
+      given-names: Weikang

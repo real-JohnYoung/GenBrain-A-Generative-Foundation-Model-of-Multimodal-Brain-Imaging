@@ -1,0 +1,7 @@
+# Core training and inference. See README.md for CUDA wheels and task-specific packages.
+torch==2.4.1
+timm==1.0.19
+numpy==1.26.4
+pandas==2.2.3
+nibabel==5.3.2
+tqdm==4.66.5
